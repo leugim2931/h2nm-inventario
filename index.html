@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HNAL DOS DE MAYO - Inventario</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <div class="logo-area">
+                <div class="logo-icon">
+                    <i class="fas fa-hospital-user"></i>
+                </div>
+                <div class="logo-text">
+                    <h1>HOSPITAL NACIONAL</h1>
+                    <h2>DOS DE MAYO</h2>
+                    <p>Servicio de Banco de Sangre - Inventario</p>
+                </div>
+            </div>
+            <div class="stats-badge">
+                <div class="stat-card">
+                    <i class="fas fa-boxes"></i>
+                    <span id="totalItemsCount">0</span>
+                    <small>Unidades totales</small>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-tag"></i>
+                    <span id="totalProductsCount">0</span>
+                    <small>Productos únicos</small>
+                </div>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="sidebar">
+                <div class="menu-container">
+                    <div class="menu-item active" data-opcion="inventario">
+                        <i class="fas fa-boxes"></i>
+                        <span>Inventario</span>
+                    </div>
+                    <div class="menu-item" data-opcion="registrar">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Registrar Producto</span>
+                    </div>
+                    <div class="menu-item" data-opcion="solicitar">
+                        <i class="fas fa-shopping-cart"></i>
+                        <span>Solicitar Pedido</span>
+                    </div>
+                    <div class="menu-item" data-opcion="historial">
+                        <i class="fas fa-history"></i>
+                        <span>Historial de Pedidos</span>
+                    </div>
+                </div>
+                <div class="info-note">
+                    <i class="fas fa-cloud-upload-alt"></i> Datos sincronizados en la nube
+                </div>
+            </div>
+
+            <div class="content">
+                <!-- INVENTARIO -->
+                <div id="seccionInventario" class="seccion active">
+                    <div class="toolbar">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" placeholder="Buscar por producto, lote o ubicación...">
+                        </div>
+                        <div class="filter-info">
+                            <i class="fas fa-chart-line"></i> <span id="filteredCount">0</span> productos
+                        </div>
+                    </div>
+                    <div class="tabs-container">
+                        <button class="tab-btn active" data-categoria="todos">📦 TODOS</button>
+                        <button class="tab-btn" data-categoria="INSUMO">🧴 INSUMOS</button>
+                        <button class="tab-btn" data-categoria="HEMOGRAMA">🩸 HEMOGRAMAS</button>
+                        <button class="tab-btn" data-categoria="IH">🔬 IH</button>
+                        <button class="tab-btn" data-categoria="CAMPAÑA">🎁 CAMPAÑA</button>
+                        <button class="tab-btn" data-categoria="OFICINA">📄 OFICINA</button>
+                    </div>
+                    <div id="leyendaContainer" style="display: none;"></div>
+                    <div class="table-responsive">
+                        <table id="inventoryTable">
+                            <thead><tr><th>Producto</th><th>Lote</th><th>Categoría</th><th>Subcategoría</th><th>Ubicación</th><th>Unidad</th><th>Stock</th><th>Min</th><th>Vencimiento</th><th>Estado</th><th>Acciones</th></tr></thead>
+                            <tbody id="tableBody"><tr class="empty-row"><td colspan="11">Cargando productos... <i class="fas fa-spinner fa-pulse"></i></tr></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- REGISTRAR -->
+                <div id="seccionRegistrar" class="seccion">
+                    <div class="form-card">
+                        <h3><i class="fas fa-edit"></i> Registrar</h3>
+                        <div class="sub-tabs-container">
+                            <button class="sub-tab-btn active" data-subtab="editar">📝 Editar Producto</button>
+                            <button class="sub-tab-btn" data-subtab="entradas">📥 Registro de Entradas</button>
+                        </div>
+                        
+                        <!-- EDITAR PRODUCTO (individual) -->
+                        <div id="subseccionEditar" class="subseccion active">
+                            <form id="productForm">
+                                <div class="input-group">
+                                    <label><i class="fas fa-capsules"></i> Producto</label>
+                                    <input type="text" id="productName" placeholder="Ej: ALCOHOL 96°" required>
+                                </div>
+                                <div class="input-row">
+                                    <div class="input-group">
+                                        <label><i class="fas fa-list"></i> Categoría</label>
+                                        <select id="productCategory">
+                                            <option value="INSUMO">INSUMO</option>
+                                            <option value="HEMOGRAMA">HEMOGRAMA</option>
+                                            <option value="IH">IH</option>
+                                            <option value="CAMPAÑA">CAMPAÑA</option>
+                                            <option value="OFICINA">OFICINA</option>
+                                        </select>
+                                    </div>
+                                    <div class="input-group">
+                                        <label><i class="fas fa-tag"></i> Subcategoría</label>
+                                        <select id="productSubcategoria">
+                                            <option value="ASEPSIA">ASEPSIA</option>
+                                            <option value="TOMA DE MUESTRA">TOMA DE MUESTRA</option>
+                                            <option value="LAVADO DE MANOS">LAVADO DE MANOS</option>
+                                            <option value="PUNTERAS">PUNTERAS</option>
+                                            <option value="OTROS">OTROS</option>
+                                            <option value="INSUMOS VARIOS">INSUMOS VARIOS</option>
+                                            <option value="EPP">EPP</option>
+                                            <option value="BOLSAS BIOLÓGICAS">BOLSAS BIOLÓGICAS</option>
+                                            <option value="REACTIVOS">REACTIVOS</option>
+                                            <option value="SOL. DE LIMPIEZA">SOL. DE LIMPIEZA</option>
+                                            <option value="QC DE HG">QC DE HG</option>
+                                            <option value="CONTROLES">CONTROLES</option>
+                                            <option value="DILUYENTE">DILUYENTE</option>
+                                            <option value="ANTI-SUEROS">ANTI-SUEROS</option>
+                                            <option value="MERCH SOUVENIERS">MERCH SOUVENIERS</option>
+                                            <option value="REFRIGERIOS">REFRIGERIOS</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="input-row">
+                                    <div class="input-group">
+                                        <label><i class="fas fa-map-marker-alt"></i> Ubicación</label>
+                                        <input type="text" id="productUbicacion" placeholder="OFICINA / SOTANO">
+                                    </div>
+                                    <div class="input-group">
+                                        <label><i class="fas fa-cube"></i> Unidad</label>
+                                        <input type="text" id="productUnidad" placeholder="UND / PAQUETE 100">
+                                    </div>
+                                </div>
+                                <div class="input-row">
+                                    <div class="input-group">
+                                        <label><i class="fas fa-barcode"></i> Lote</label>
+                                        <input type="text" id="productLote" placeholder="Código de lote">
+                                    </div>
+                                    <div class="input-group">
+                                        <label><i class="fas fa-arrow-down"></i> Stock Mínimo</label>
+                                        <input type="number" id="productStockMinimo" value="1">
+                                    </div>
+                                </div>
+                                <div class="input-row">
+                                    <div class="input-group">
+                                        <label><i class="fas fa-database"></i> Stock Actual</label>
+                                        <input type="number" id="productStock" required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label><i class="fas fa-calendar-alt"></i> Fecha Vencimiento</label>
+                                        <input type="date" id="productFechaVenc">
+                                    </div>
+                                </div>
+                                <div class="input-group">
+                                    <label><i class="fas fa-flag-checkered"></i> Observación</label>
+                                    <select id="productObservacion">
+                                        <option value="VIGENTE">✅ VIGENTE</option>
+                                        <option value="POR VENCER">⚠️ POR VENCER</option>
+                                        <option value="VENCIDO">❌ VENCIDO</option>
+                                        <option value="S/F">📅 S/F</option>
+                                    </select>
+                                </div>
+                                <button type="submit" class="btn btn-primary"><i class="fas fa-save"></i> Guardar</button>
+                                <button type="button" class="btn btn-secondary" id="cancelBtn"><i class="fas fa-times"></i> Cancelar</button>
+                            </form>
+                        </div>
+
+                        <!-- REGISTRO DE ENTRADAS MÚLTIPLES -->
+                        <div id="subseccionEntradas" class="subseccion">
+                            <div class="entradas-info">
+                                <i class="fas fa-info-circle"></i> Use esta sección para registrar la ENTRADA de NUEVOS productos al almacén. Puede agregar varios productos de una vez.
+                            </div>
+                            <div id="listaEntradasContainer">
+                                <div class="entrada-item">
+                                    <div class="entrada-header">
+                                        <span class="entrada-numero">Producto #1</span>
+                                        <i class="fas fa-trash-alt eliminar-entrada" style="display: none;"></i>
+                                    </div>
+                                    <div class="entrada-fields">
+                                        <div class="input-group">
+                                            <label>Producto</label>
+                                            <input type="text" class="entrada-nombre" placeholder="Nombre del producto">
+                                        </div>
+                                        <div class="input-row">
+                                            <div class="input-group">
+                                                <label>Categoría</label>
+                                                <select class="entrada-categoria">
+                                                    <option value="INSUMO">INSUMO</option>
+                                                    <option value="HEMOGRAMA">HEMOGRAMA</option>
+                                                    <option value="IH">IH</option>
+                                                    <option value="CAMPAÑA">CAMPAÑA</option>
+                                                    <option value="OFICINA">OFICINA</option>
+                                                </select>
+                                            </div>
+                                            <div class="input-group">
+                                                <label>Subcategoría</label>
+                                                <select class="entrada-subcategoria">
+                                                    <option value="ASEPSIA">ASEPSIA</option>
+                                                    <option value="TOMA DE MUESTRA">TOMA DE MUESTRA</option>
+                                                    <option value="LAVADO DE MANOS">LAVADO DE MANOS</option>
+                                                    <option value="PUNTERAS">PUNTERAS</option>
+                                                    <option value="OTROS">OTROS</option>
+                                                    <option value="INSUMOS VARIOS">INSUMOS VARIOS</option>
+                                                    <option value="EPP">EPP</option>
+                                                    <option value="BOLSAS BIOLÓGICAS">BOLSAS BIOLÓGICAS</option>
+                                                    <option value="REACTIVOS">REACTIVOS</option>
+                                                    <option value="SOL. DE LIMPIEZA">SOL. DE LIMPIEZA</option>
+                                                    <option value="QC DE HG">QC DE HG</option>
+                                                    <option value="CONTROLES">CONTROLES</option>
+                                                    <option value="DILUYENTE">DILUYENTE</option>
+                                                    <option value="ANTI-SUEROS">ANTI-SUEROS</option>
+                                                    <option value="MERCH SOUVENIERS">MERCH SOUVENIERS</option>
+                                                    <option value="REFRIGERIOS">REFRIGERIOS</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="input-row">
+                                            <div class="input-group">
+                                                <label>Ubicación</label>
+                                                <input type="text" class="entrada-ubicacion" placeholder="Ubicación">
+                                            </div>
+                                            <div class="input-group">
+                                                <label>Unidad</label>
+                                                <input type="text" class="entrada-unidad" placeholder="UND / PAQUETE 100">
+                                            </div>
+                                        </div>
+                                        <div class="input-row">
+                                            <div class="input-group">
+                                                <label>Lote</label>
+                                                <input type="text" class="entrada-lote" placeholder="Código de lote">
+                                            </div>
+                                            <div class="input-group">
+                                                <label>Stock Mínimo</label>
+                                                <input type="number" class="entrada-stockMinimo" value="1">
+                                            </div>
+                                        </div>
+                                        <div class="input-row">
+                                            <div class="input-group">
+                                                <label>Cantidad (Stock)</label>
+                                                <input type="number" class="entrada-stock" required>
+                                            </div>
+                                            <div class="input-group">
+                                                <label>Fecha Vencimiento</label>
+                                                <input type="date" class="entrada-fechaVenc">
+                                            </div>
+                                        </div>
+                                        <div class="input-group">
+                                            <label>Observación</label>
+                                            <select class="entrada-observacion">
+                                                <option value="VIGENTE">✅ VIGENTE</option>
+                                                <option value="POR VENCER">⚠️ POR VENCER</option>
+                                                <option value="VENCIDO">❌ VENCIDO</option>
+                                                <option value="S/F">📅 S/F</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <button id="btnAgregarEntrada" class="btn btn-secondary" style="margin-top: 1rem;"><i class="fas fa-plus-circle"></i> Agregar otro producto</button>
+                            <button id="btnGuardarEntradas" class="btn btn-primary" style="margin-top: 0.5rem;"><i class="fas fa-save"></i> Guardar todos los productos</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SOLICITAR PEDIDO -->
+                <div id="seccionSolicitar" class="seccion">
+                    <div class="form-card">
+                        <h3><i class="fas fa-shopping-cart"></i> Solicitar Pedido</h3>
+                        <div class="modal-search"><i class="fas fa-search"></i><input type="text" id="modalSearchInput2" placeholder="Buscar producto..."></div>
+                        <div class="modal-form-group"><label>¿Quién ENTREGA?</label><select id="quienEntrega2"><option>Cargando...</option></select></div>
+                        <div class="modal-form-group"><label>¿Quién SOLICITA?</label><select id="quienSolicita2"><option>Cargando...</option></select></div>
+                        <div class="modal-form-group"><label>Área Destino</label><select id="areaDestino2"><option>Cargando...</option></select></div>
+                        <div class="modal-form-group"><label>Fecha</label><input type="date" id="fechaPedido2"></div>
+                        <div class="modal-subtitulo"><i class="fas fa-list-check"></i> Selecciona los productos:</div>
+                        <div id="listaProductosSeccion" class="lista-productos-modal"></div>
+                        <button id="btnGenerarPedidoSeccion" class="btn btn-primary" style="margin-top: 1rem;"><i class="fas fa-check-circle"></i> Generar Pedido</button>
+                    </div>
+                </div>
+
+                <!-- HISTORIAL -->
+                <div id="seccionHistorial" class="seccion">
+                    <div class="form-card">
+                        <h3><i class="fas fa-history"></i> Historial de Pedidos</h3>
+                        <div id="historialContainer" class="table-responsive"><p>Cargando historial...</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <footer><i class="fas fa-heartbeat"></i> Hospital Nacional Dos de Mayo - Banco de Sangre | Gestión de Inventario</footer>
+    </div>
+    <script type="module" src="script.js"></script>
+</body>
+</html>
